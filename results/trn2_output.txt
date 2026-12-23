@@ -1,0 +1,20 @@
+$ python run.py
+torch 2.14.0+cpu, torch-neuronx 2.14.3.1.5+b3b0a82, neuronx-cc 2.29.40821.0+49bd17bc, Python 3.12.3
+Conv2d(6, 6, 3, stride=2, padding=1, groups=6), input 1x6x38x38
+  forward ok, loss 0.36688
+  backward: RuntimeError: aten::convolution_backward: [NCC_IBCG901] BIRCodeGenLoop assertion error: Too many strides! {{{{0,+,1}[19],+,0}[2],+,19}[3],+,0}[2]
+RESULT: BUG REPRODUCED (compiler error in the backward pass)
+
+$ python run.py 8 17 36 5 1
+torch 2.14.0+cpu, torch-neuronx 2.14.3.1.5+b3b0a82, neuronx-cc 2.29.40821.0+49bd17bc, Python 3.12.3
+Conv2d(17, 17, 5, stride=1, padding=2, groups=17), input 8x17x36x36
+  forward ok, loss 0.33136
+  backward: RuntimeError: aten::convolution_backward: [F139] neuronx-cc terminated abnormally
+RESULT: BUG REPRODUCED (compiler error in the backward pass)
+
+$ python run.py 1 6 37 3 2
+torch 2.14.0+cpu, torch-neuronx 2.14.3.1.5+b3b0a82, neuronx-cc 2.29.40821.0+49bd17bc, Python 3.12.3
+Conv2d(6, 6, 3, stride=2, padding=1, groups=6), input 1x6x37x37
+  forward ok, loss 0.31710
+  backward ok, weight.grad norm 0.40866
+RESULT: works
