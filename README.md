@@ -14,7 +14,7 @@ Conv2d(17, 17, 5, stride=1, padding=2, groups=17), input 8x17x36x36
   backward: RuntimeError: aten::convolution_backward: [F139] neuronx-cc terminated abnormally
 ```
 
-Both are deterministic and shape-specific. The stride-2 case with 6 channels fails for maps 38, 40, 42 and 44 and compiles for 36, 37, 39, 41 and 43; the 17-channel case fails at 36x36 and compiles at 34, 35, 37 and 38. All shapes we found are listed with the scan they come from ([table](https://github.com/hokindeng/trainium-pytorch-depthwise-conv-gradient-repro/blob/main/results/scan.md)).
+Both are deterministic and shape-specific. The stride-2 case with 6 channels fails for maps 38, 40, 42 and 44 and compiles for 36, 37, 39, 41 and 43; the 17-channel case fails at 36x36 and compiles at 34, 35, 37 and 38. In a scan of 29,703 depthwise shapes, 15 stop with `Too many strides!` and 7 with `F139` (5x5 and 7x7 kernels, 9 to 25 channels, maps 26 to 36, batch 2 to 16); each of the 7 fails again when run on its own on an otherwise idle machine. All shapes we found are listed with the scan they come from ([table](https://github.com/hokindeng/trainium-pytorch-depthwise-conv-gradient-repro/blob/main/results/scan.md)).
 
 On another trn2 instance a few days earlier we saw the same kind of failure on two other shapes: `NCC_IBIR549` in the backward of a 9x9 depthwise convolution with 64 channels on a 4x4 map (batch 4), and `NCC_IBCG901` for 3x3 with 16 channels on 16x16 (batch 4). Those two compile on the current instance. [aws-neuron/aws-neuron-sdk#1446](https://github.com/aws-neuron/aws-neuron-sdk/issues/1446) reports a compiler error on the kernel gradient of a stride-2 depthwise convolution from JAX on trn1, which may be related.
 
